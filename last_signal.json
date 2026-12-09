@@ -1,0 +1,30 @@
+{
+  "last_market_date": "2026-12-08",
+  "last_heartbeat_month": "2026-12",
+  "strategies": {
+    "haa_light": {
+      "regime": "Defensive",
+      "holdings_sig": "BIL,PULS"
+    },
+    "haa_lab": {
+      "regime": "Defensive",
+      "holdings_sig": "BIL"
+    },
+    "lv_ladder": {
+      "regime": "Defensive",
+      "holdings_sig": ""
+    },
+    "mid_ladder": {
+      "regime": "Defensive",
+      "holdings_sig": ""
+    },
+    "mid_ladder_adaptive": {
+      "regime": "Defensive",
+      "holdings_sig": ""
+    },
+    "factor_real9_2_0x_minvar_50": {
+      "regime": "Defensive",
+      "holdings_sig": "PULS"
+    }
+  }
+}
