@@ -1,0 +1,67 @@
+name: Daily Signal Check
+
+on:
+  schedule:
+    # 22:17 UTC Mon-Fri = 5:17 PM EST / 6:17 PM EDT (off-the-hour to avoid GitHub cron queues)
+    - cron: "17 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      send_test_alert:
+        description: "Send a test status alert even if no strategy switched today"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+jobs:
+  check-signals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tpl-alerts state repo
+        uses: actions/checkout@v4
+
+      - name: Checkout Tactical-Portfolio-Lab engine (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: purplemagic436/Tactical-Portfolio-Lab
+          path: tpl_app
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install minimal dependencies
+        run: pip install --quiet pandas numpy requests
+
+      - name: Run daily regime flip check
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SEND_TEST_ALERT: ${{ github.event.inputs.send_test_alert || 'false' }}
+        run: python check_alerts.py
+
+      - name: Publish GitHub Release (triggers Email + RSS)
+        if: hashFiles('switch_alert.txt') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="alert-$(date -u +%Y-%m-%d-%H%M)"
+          TITLE="$(head -n 1 switch_alert.txt)"
+          gh release create "$TAG" --title "$TITLE" --notes-file switch_alert.txt
+
+      - name: Save updated state (and monthly keep-alive heartbeat)
+        run: |
+          rm -rf tpl_app switch_alert.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet last_signal.json 2>/dev/null || [ -n "$(git status --porcelain last_signal.json)" ]; then
+            git add last_signal.json
+            git commit -m "Update signal state ($(date -u +%Y-%m-%d))"
+            git push
+          fi
