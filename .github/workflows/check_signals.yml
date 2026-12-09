@@ -23,21 +23,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout tpl-alerts state repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Checkout Tactical-Portfolio-Lab engine (read-only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: purplemagic436/Tactical-Portfolio-Lab
           path: tpl_app
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
-      - name: Install minimal dependencies
-        run: pip install --quiet pandas numpy requests
+      - name: Install dependencies
+        run: pip install --quiet -r tpl_app/requirements.txt requests
 
       - name: Run daily regime flip check
         env:
