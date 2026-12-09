@@ -8,8 +8,9 @@ Weekday post-close signal flip monitor for all 5 Tactical Portfolio Lab Simple M
   4. High Growth Switch (mid_ladder)
   5. Adaptive Growth & Rotation Blend (60% HGS-A + 40% FR9 2.0x)
 
-Outputs text-only regime flip notices (zero raw prices, zero charts, zero ticker tables)
-to Discord Webhook and writes switch_alert.txt for GitHub Releases (Email + RSS).
+On regular mid-month weekdays (days 5-25), fetches only the 9 daily-strategy tickers to stay
+well under Tiingo's 50 req/hour free limit. Fetches all 25 tickers on first init, manual test
+runs, and month-end windows (days 26-31 and 1-4).
 """
 
 import datetime as dt
@@ -21,7 +22,6 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 import requests
 
-# Import canonical engine & strategy defaults from checked-out Tactical-Portfolio-Lab repo
 TPL_DIR = os.path.abspath("tpl_app")
 if TPL_DIR not in sys.path:
     sys.path.insert(0, TPL_DIR)
@@ -57,7 +57,7 @@ def fetch_tiingo_prices(tickers: list[str], api_key: str, lookback_days: int = 5
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Token {api_key}",
-        "User-Agent": "TPL-Signal-Monitor/1.0",
+        "User-Agent": "TPL-Signal-Monitor/1.1",
     }
 
     def _one(tkr: str):
@@ -94,34 +94,50 @@ def main() -> None:
     if not tiingo_key:
         raise RuntimeError("Missing TIINGO_API_KEY secret.")
 
-    cfg = c.DEFAULT_CONFIG
-    req_tickers = set()
-    for sk, _, _ in MONITORED_SPECS:
-        req_tickers.update(c.collect_required_tickers(cfg["strategies"][sk]))
-
-    px = fetch_tiingo_prices(sorted(req_tickers), tiingo_key, lookback_days=520)
-    if px.empty:
-        raise RuntimeError("No price data returned from Tiingo.")
-
     prev_state = {}
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             prev_state = json.load(f)
+    prev_map = prev_state.get("strategies", {})
+    is_first_init = not bool(prev_map)
+
+    today_utc = dt.datetime.now(dt.timezone.utc).date()
+    missing_monthly = any(sk not in prev_map for sk, _, cad in MONITORED_SPECS if cad == "monthly")
+    check_monthly = is_first_init or missing_monthly or force_test or (today_utc.day >= 26 or today_utc.day <= 4)
+
+    cfg = c.DEFAULT_CONFIG
+    active_specs = [
+        spec for spec in MONITORED_SPECS
+        if spec[2] == "daily" or check_monthly
+    ]
+    req_tickers = set()
+    for sk, _, _ in active_specs:
+        req_tickers.update(c.collect_required_tickers(cfg["strategies"][sk]))
+
+    print(
+        f"Fetching {len(req_tickers)} tickers "
+        f"({'all 5 strategies' if check_monthly else 'daily strategies only; monthly strategies carried forward'})."
+    )
+    px = fetch_tiingo_prices(sorted(req_tickers), tiingo_key, lookback_days=520)
+    if px.empty:
+        raise RuntimeError("No price data returned from Tiingo.")
 
     latest_dates = []
     curr_states = {}
     for sk, label, cadence in MONITORED_SPECS:
+        if cadence == "monthly" and not check_monthly:
+            curr_states[sk] = prev_map[sk]
+            continue
+
         _, diag = e.evaluate_signals(px, cfg["strategies"][sk])
         if diag.get("error") or "latest_date" not in diag:
             raise RuntimeError(f"Signal error on {sk}: {diag.get('error', 'missing latest_date')}")
         latest_dates.append(diag["latest_date"].strftime("%Y-%m-%d"))
 
         if cadence == "daily":
-            # Track raw_regime_latest so alerts fire after close for next-session (t+1) execution
             next_regime = _normalize_regime(diag["raw_regime_latest"])
             curr_states[sk] = {"regime": next_regime, "holdings_sig": ""}
         else:
-            # Monthly rotations only change on completed month-end close (or 1st trading day catch-up)
             if bool(diag.get("pending_month_end_execution", False)):
                 next_regime = _normalize_regime(diag["raw_regime_latest"])
                 holdings_sig = str(diag.get("provisional_holdings_str", "")).strip()
@@ -133,18 +149,14 @@ def main() -> None:
 
     market_date = min(latest_dates)
     prev_market_date = prev_state.get("last_market_date", "")
-    prev_map = prev_state.get("strategies", {})
     curr_month = market_date[:7]
     prev_heartbeat = prev_state.get("last_heartbeat_month", "")
 
-    # Skip duplicate run on US market holidays unless manual test requested
     if prev_market_date == market_date and not force_test:
         print(f"No new market session ({market_date}); skipping.")
         return
 
     alert_lines = []
-    is_first_init = not bool(prev_map)
-
     if is_first_init:
         alert_lines.append(f"Tactical Portfolio Lab Signal Monitor Initialized ({market_date})")
         alert_lines.append("Monitoring all 5 Simple Mode strategies for regime switches:")
@@ -158,7 +170,7 @@ def main() -> None:
             new_h = curr_states[sk]["holdings_sig"]
             if old_r and new_r != old_r:
                 alert_lines.append(f"- {label}: regime changed from {old_r} to {new_r} for next session.")
-            elif cadence == "monthly" and old_h and new_h and new_h != old_h:
+            elif cadence == "monthly" and check_monthly and old_h and new_h and new_h != old_h:
                 alert_lines.append(
                     f"- {label}: month-end rotation updated for next session (regime remains {new_r})."
                 )
@@ -169,7 +181,6 @@ def main() -> None:
         for sk, label, _ in MONITORED_SPECS:
             alert_lines.append(f"- {label}: {curr_states[sk]['regime']}")
 
-    # Save updated state whenever a switch happens, on first init, or once per month (prevents 60-day GitHub cron pause)
     state_changed = is_first_init or bool(alert_lines and not force_test) or (curr_month != prev_heartbeat)
     if state_changed:
         new_payload = {
