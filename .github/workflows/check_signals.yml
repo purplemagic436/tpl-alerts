@@ -29,6 +29,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: purplemagic436/Tactical-Portfolio-Lab
+          ref: 35b695833a799e11920fc2968e0dd2a1580b6817
           path: tpl_app
 
       - name: Set up Python 3.12
