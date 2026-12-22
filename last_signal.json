@@ -1,5 +1,5 @@
 {
-  "last_market_date": "2026-12-08",
+  "last_market_date": "2026-12-21",
   "last_heartbeat_month": "2026-12",
   "strategies": {
     "haa_light": {
@@ -11,15 +11,15 @@
       "holdings_sig": "BIL"
     },
     "lv_ladder": {
-      "regime": "Defensive",
+      "regime": "Risk-On",
       "holdings_sig": ""
     },
     "mid_ladder": {
-      "regime": "Defensive",
+      "regime": "Risk-On",
       "holdings_sig": ""
     },
     "mid_ladder_adaptive": {
-      "regime": "Defensive",
+      "regime": "Risk-On",
       "holdings_sig": ""
     },
     "factor_real9_2_0x_minvar_50": {
