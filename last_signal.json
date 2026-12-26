@@ -1,30 +1,146 @@
 {
-  "last_market_date": "2026-12-21",
+  "schema": "v106_t0_t4",
+  "manifest_sha256": "4f46398e7bba6e39",
+  "last_market_date": "2026-12-25",
   "last_heartbeat_month": "2026-12",
   "strategies": {
-    "haa_light": {
-      "regime": "Defensive",
-      "holdings_sig": "BIL,PULS"
+    "nq_t0": {
+      "tier": "T0",
+      "name": "T0 (Max Growth 85/15)",
+      "manifest_sha256": "4f46398e7bba6e39",
+      "last_rebal_date": "2026-12-23",
+      "invested_pct": 98.52,
+      "idle_pct": 1.48,
+      "idle_cash_ticker": "SGOV",
+      "lev_pct": 46.42,
+      "eff_lev": 1.74,
+      "qqq_dsemi20": 17.54,
+      "weights_pct": {
+        "QQQ": 32.73,
+        "CURE": 20.0,
+        "SSO": 17.72,
+        "FAS": 8.71,
+        "UUP": 8.03,
+        "DBMF": 5.94,
+        "KMLM": 3.66,
+        "IEF": 1.74,
+        "SGOV": 1.48
+      },
+      "holdings_str": "QQQ 32.7%, CURE 20.0%, SSO 17.7%, FAS 8.7%, UUP 8.0%, DBMF 5.9%, KMLM 3.7%, IEF 1.7%, SGOV 1.5%"
     },
-    "haa_lab": {
-      "regime": "Defensive",
-      "holdings_sig": "BIL"
+    "nq_t1": {
+      "tier": "T1",
+      "name": "T1 (High Growth 70/30)",
+      "manifest_sha256": "4f46398e7bba6e39",
+      "last_rebal_date": "2026-12-23",
+      "invested_pct": 97.04,
+      "idle_pct": 2.96,
+      "idle_cash_ticker": "SGOV",
+      "lev_pct": 37.09,
+      "eff_lev": 1.56,
+      "qqq_dsemi20": 17.54,
+      "weights_pct": {
+        "QQQ": 27.37,
+        "CURE": 15.0,
+        "SSO": 14.81,
+        "UUP": 10.3,
+        "FAS": 7.28,
+        "DBMF": 6.31,
+        "KMLM": 4.21,
+        "IEF": 3.53,
+        "TIP": 3.35,
+        "SGOV": 2.96,
+        "TLT": 2.7,
+        "EDV": 2.18
+      },
+      "holdings_str": "QQQ 27.4%, CURE 15.0%, SSO 14.8%, UUP 10.3%, FAS 7.3%, DBMF 6.3%, KMLM 4.2%, IEF 3.5%, TIP 3.4%, SGOV 3.0%, TLT 2.7%, EDV 2.2%"
     },
-    "lv_ladder": {
-      "regime": "Risk-On",
-      "holdings_sig": ""
+    "nq_t2": {
+      "tier": "T2",
+      "name": "T2 (Growth 50/50)",
+      "manifest_sha256": "4f46398e7bba6e39",
+      "last_rebal_date": "2026-12-22",
+      "invested_pct": 95.07,
+      "idle_pct": 4.93,
+      "idle_cash_ticker": "SGOV",
+      "lev_pct": 23.87,
+      "eff_lev": 1.34,
+      "qqq_dsemi20": 17.54,
+      "weights_pct": {
+        "QQQ": 17.56,
+        "UUP": 13.95,
+        "CURE": 10.0,
+        "SSO": 8.78,
+        "DBMF": 7.55,
+        "IEF": 5.76,
+        "KMLM": 5.68,
+        "TIP": 5.47,
+        "FAS": 5.09,
+        "SGOV": 4.93,
+        "TLT": 4.4,
+        "EDV": 3.56,
+        "DBA": 2.72,
+        "DBO": 2.3,
+        "DBC": 2.27
+      },
+      "holdings_str": "QQQ 17.6%, UUP 13.9%, CURE 10.0%, SSO 8.8%, DBMF 7.5%, IEF 5.8%, KMLM 5.7%, TIP 5.5%, FAS 5.1%, SGOV 4.9%, TLT 4.4%, EDV 3.6%, DBA 2.7%, DBO 2.3%, DBC 2.3%"
     },
-    "mid_ladder": {
-      "regime": "Risk-On",
-      "holdings_sig": ""
+    "nq_t3": {
+      "tier": "T3",
+      "name": "T3 (Moderate 40/60)",
+      "manifest_sha256": "4f46398e7bba6e39",
+      "last_rebal_date": "2026-12-22",
+      "invested_pct": 74.33,
+      "idle_pct": 25.67,
+      "idle_cash_ticker": "SGOV",
+      "lev_pct": 19.13,
+      "eff_lev": 1.06,
+      "qqq_dsemi20": 17.54,
+      "weights_pct": {
+        "SGOV": 25.67,
+        "QQQ": 14.08,
+        "UUP": 11.57,
+        "CURE": 8.0,
+        "SSO": 7.04,
+        "DBMF": 5.82,
+        "IEF": 4.86,
+        "TIP": 4.5,
+        "KMLM": 4.21,
+        "FAS": 4.08,
+        "TLT": 3.68,
+        "EDV": 2.95,
+        "DBA": 1.78,
+        "DBO": 1.74
+      },
+      "holdings_str": "SGOV 25.7%, QQQ 14.1%, UUP 11.6%, CURE 8.0%, SSO 7.0%, DBMF 5.8%, IEF 4.9%, TIP 4.5%, KMLM 4.2%, FAS 4.1%, TLT 3.7%, EDV 3.0%, DBA 1.8%, DBO 1.7%"
     },
-    "mid_ladder_adaptive": {
-      "regime": "Risk-On",
-      "holdings_sig": ""
-    },
-    "factor_real9_2_0x_minvar_50": {
-      "regime": "Defensive",
-      "holdings_sig": "PULS"
+    "nq_t4": {
+      "tier": "T4",
+      "name": "T4 (Conservative All-Weather)",
+      "manifest_sha256": "4f46398e7bba6e39",
+      "last_rebal_date": "2026-12-22",
+      "invested_pct": 84.6,
+      "idle_pct": 15.4,
+      "idle_cash_ticker": "SGOV",
+      "lev_pct": 11.48,
+      "eff_lev": 1.03,
+      "qqq_dsemi20": 17.54,
+      "weights_pct": {
+        "SGOV": 15.4,
+        "DBMF": 14.2,
+        "IEF": 13.62,
+        "TIP": 13.41,
+        "GLDM": 10.0,
+        "QQQ": 8.45,
+        "UUP": 6.94,
+        "CURE": 4.8,
+        "SSO": 4.23,
+        "KMLM": 2.53,
+        "FAS": 2.45,
+        "TLT": 2.21,
+        "EDV": 1.77
+      },
+      "holdings_str": "SGOV 15.4%, DBMF 14.2%, IEF 13.6%, TIP 13.4%, GLDM 10.0%, QQQ 8.4%, UUP 6.9%, CURE 4.8%, SSO 4.2%, KMLM 2.5%, FAS 2.5%, TLT 2.2%, EDV 1.8%"
     }
   }
 }
