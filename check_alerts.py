@@ -54,7 +54,7 @@ STATE_FILE = Path(os.environ.get("TPL_STATE_FILE", "last_signal.json"))
 ALERT_FILE = Path(os.environ.get("TPL_ALERT_BODY_FILE", "switch_alert.txt"))
 # 2015-01-01 costs the same single Tiingo request per ticker as 520 days and guarantees
 # exact Rule 8 path parity with Tactical Portfolio Lab's live era (2016-present).
-TIINGO_START_DATE = os.environ.get("TPL_TIINGO_START_DATE", "2015-01-01")
+TIINGO_START_DATE = os.environ.get("TPL_TIINGO_START_DATE", "1988-01-01")
 IDLE_CASH_TICKER = os.environ.get("TPL_IDLE_CASH_TICKER", "SGOV").strip().upper() or "SGOV"
 APP_URL = os.environ.get("TPL_APP_URL", "https://tactical-portfolio-lab.streamlit.app/")
 # Minimum L1 weight change (percentage points, 0..200) to trigger a rebalance alert
